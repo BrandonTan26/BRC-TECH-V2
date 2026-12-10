@@ -198,6 +198,31 @@
     .kv-k { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
     .kv-v { font-size: 14px; font-weight: 800; word-break: break-word; }
 
+    /* STYLE KHUSUS SO CETAK SELISIH */
+    .so-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 20px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin: 14px 0; font-size: 12px; }
+    .so-meta-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+    .so-meta-row span { color: var(--muted); font-weight: 600; }
+    .so-meta-row strong { text-align: right; font-weight: 800; }
+    .so-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0; }
+    .so-sort-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .so-pill { border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); padding: 7px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .so-pill.active { background: var(--accent-grad); color: #fff; border-color: transparent; }
+    .so-qty-badge { display: inline-block; min-width: 34px; text-align: center; padding: 3px 8px; border-radius: 8px; font-weight: 800; font-size: 11px; background: rgba(148,163,184,0.18); }
+    .so-qty-badge.plus { background: rgba(16,185,129,0.18); color: #10b981; }
+    .so-qty-badge.minus { background: rgba(239,68,68,0.18); color: #ef4444; }
+    .so-rp-plus { color: #10b981; font-weight: 800; }
+    .so-rp-minus { color: #ef4444; font-weight: 800; }
+    .so-summary-box { margin-top: 16px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .so-sum-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px dashed var(--border); }
+    .so-sum-row:last-child { border-bottom: none; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #mResultArea, #mResultArea * { visibility: visible; }
+      #mResultArea { position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #000; }
+      .no-print { display: none !important; }
+    }
+
     #splash {
       position: fixed; inset: 0; z-index: 9999; background: var(--bg-grad);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -303,7 +328,7 @@
       </div>
 
       <div class="filter-row">
-        <input id="searchMod" class="input search-input" placeholder="Cari dari 46 modul laporan..." oninput="renderModules()">
+        <input id="searchMod" class="input search-input" placeholder="Cari dari 47 modul laporan..." oninput="renderModules()">
       </div>
 
       <div class="cat-pills" id="catPills"></div>
@@ -342,7 +367,7 @@
         <div id="mAlert" class="alert" style="margin-top:14px;"></div>
 
         <div id="mResultArea" style="display:none;">
-          <div class="result-toolbar">
+          <div class="result-toolbar no-print">
             <div style="font-size:12px;font-weight:800;color:var(--primary);" id="mResultMeta">HASIL DATA</div>
             <div style="display:flex;gap:8px;">
               <input id="mTableFilter" class="input" style="margin:0;padding:6px 10px;font-size:12px;width:160px;" placeholder="Filter hasil..." oninput="filterTableRows()">
@@ -360,13 +385,14 @@
 
     const MODULES = [
       // UTAMA
+      { id: "so_cetak_selisih", name: "SO Cetak Selisih", cat: "Utama", mode: "single", icon: "https://img.icons8.com/fluency/96/print.png" },
       { id: "rep_gabungan_23_24", name: "Report Gabungan 23/24", cat: "Utama", mode: "single", icon: "https://img.icons8.com/fluency/96/combo-chart.png" },
       { id: "daily_performance", name: "Daily Performance", cat: "Utama", mode: "single", icon: "https://img.icons8.com/fluency/96/speed.png" },
       { id: "penjualan_no_bon", name: "Penjualan No Bon", cat: "Utama", mode: "single", icon: "https://img.icons8.com/fluency/96/receipt.png" },
       { id: "report_pps", name: "Laporan Penjualan PPS", cat: "Utama", mode: "range", icon: "https://img.icons8.com/fluency/96/analytics.png" },
       { id: "planogram", name: "Planogram", cat: "Utama", mode: "none", icon: "https://img.icons8.com/fluency/96/shelves.png" },
       { id: "planogram_get_rak", name: "Planogram Get Rak", cat: "Utama", mode: "none", icon: "https://img.icons8.com/fluency/96/grid.png" },
-      { id: "lpb_reguler_besar", name: "LPB Reguler Kertas Besar", cat: "Utama", mode: "range", icon: "https://img.icons8.com/fluency/96/print.png" },
+      { id: "lpb_reguler_besar", name: "LPB Reguler Kertas Besar", cat: "Utama", mode: "range", icon: "https://img.icons8.com/fluency/96/document.png" },
       { id: "reg_dok_lpb", name: "Register Dok Toko LPB", cat: "Utama", mode: "range", icon: "https://img.icons8.com/fluency/96/delivery.png" },
       { id: "detail_dok_lpb", name: "Detail Dok Toko LPB", cat: "Utama", mode: "range", icon: "https://img.icons8.com/fluency/96/purchase-order.png" },
 
@@ -421,6 +447,7 @@
     let activeMod = null;
     let gpsCoords = "";
     let lastTableRows = [];
+    let soState = { items: [], sort: "pda", onlyRupiah: true, rack: "ALL", meta: {} };
 
     function getDeviceId() {
       let id = localStorage.getItem("_brc_dev");
@@ -601,7 +628,9 @@
       document.getElementById("mDate2").value = today;
       document.getElementById("wrapDate1").style.display = activeMod.mode === "none" ? "none" : "block";
       document.getElementById("wrapDate2").style.display = activeMod.mode === "range" ? "block" : "none";
-      document.getElementById("lblDate1").innerText = activeMod.mode === "range" ? "Periode 1 (Mulai)" : "Tanggal Laporan";
+      document.getElementById("lblDate1").innerText = activeMod.id === "so_cetak_selisih"
+        ? "Tanggal SO"
+        : (activeMod.mode === "range" ? "Periode 1 (Mulai)" : "Tanggal Laporan");
       document.getElementById("mAlert").className = "alert";
       document.getElementById("mResultArea").style.display = "none";
       document.getElementById("reportModal").style.display = "flex";
@@ -648,12 +677,46 @@
       btn.disabled = false; btn.innerText = "TAMPILKAN LAPORAN";
     }
 
+    function pickField(obj, keys, fallback = "") {
+      if (!obj || typeof obj !== "object") return fallback;
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+      }
+      const lowerMap = {};
+      Object.keys(obj).forEach(k => lowerMap[k.toLowerCase()] = obj[k]);
+      for (const k of keys) {
+        if (lowerMap[k.toLowerCase()] !== undefined && lowerMap[k.toLowerCase()] !== null && lowerMap[k.toLowerCase()] !== "") {
+          return lowerMap[k.toLowerCase()];
+        }
+      }
+      return fallback;
+    }
+
+    function extractArray(obj) {
+      if (Array.isArray(obj)) return obj;
+      if (!obj || typeof obj !== "object") return [];
+      for (const key of ["data", "result", "items", "list", "detail", "rows", "records"]) {
+        if (Array.isArray(obj[key])) return obj[key];
+      }
+      for (const val of Object.values(obj)) {
+        if (Array.isArray(val) && val.length > 0 && typeof val[0] === "object") return val;
+      }
+      return [];
+    }
+
+    function fmtRp(n) {
+      const num = Number(n) || 0;
+      return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
     function renderResultData(payload) {
+      if (activeMod && activeMod.id === "so_cetak_selisih") {
+        renderSoCetakSelisih(payload);
+        return;
+      }
+
       const box = document.getElementById("mResultContent");
-      const rows = Array.isArray(payload) ? payload
-        : Array.isArray(payload?.data) ? payload.data
-        : Array.isArray(payload?.result) ? payload.result
-        : null;
+      const rows = extractArray(payload);
 
       if (rows && rows.length > 0 && typeof rows[0] === "object") {
         lastTableRows = rows;
@@ -684,6 +747,170 @@
       }
     }
 
+    // ==================== RENDERER KHUSUS SO CETAK SELISIH ====================
+    function renderSoCetakSelisih(payload) {
+      const soRaw = payload?.so || payload;
+      const ohRaw = payload?.oh || {};
+
+      const ohMap = {};
+      extractArray(ohRaw).forEach(row => {
+        const plu = String(pickField(row, ["plu", "prdcd", "kode_plu", "item_code"], "")).trim();
+        if (plu) {
+          ohMap[plu] = pickField(row, ["saldo_akhir", "qty_akhir", "stock_oh", "oh", "qty_oh", "akhir", "saldo"], "-");
+        }
+      });
+
+      const soList = extractArray(soRaw);
+      if (soList.length === 0) {
+        document.getElementById("mResultContent").innerHTML =
+          `<div class="alert err" style="display:block;">Data SO kosong untuk tanggal ini.</div>` +
+          `<pre style="font-size:11px;overflow:auto;">${JSON.stringify(soRaw, null, 2)}</pre>`;
+        return;
+      }
+
+      soState.items = soList.map((r, idx) => {
+        const plu = String(pickField(r, ["plu", "prdcd", "kode_plu"], "-")).trim();
+        const ohVal = ohMap[plu] !== undefined
+          ? ohMap[plu]
+          : pickField(r, ["stock_oh", "oh", "qty_oh", "qty_komp", "saldo_komp", "qty_buku"], 0);
+        const fisik = Number(pickField(r, ["stock_fisik", "fisik", "qty_fisik", "qty_so", "qty_real"], 0));
+        const selQty = Number(pickField(r, ["selisih_qty", "qty_selisih", "selisih", "diff_qty"], fisik - (Number(ohVal) || 0)));
+        const selRp  = Number(pickField(r, ["selisih_rupiah", "selisih_rp", "rp_selisih", "nilai_selisih", "diff_rp", "rupiah"], 0));
+
+        return {
+          _idx: idx,
+          plu,
+          nama: String(pickField(r, ["nama_barang", "descp", "desc", "nama", "singkatan", "description"], "-")),
+          conv1: pickField(r, ["conv1", "conv_1", "c1"], "-"),
+          conv2: pickField(r, ["conv2", "conv_2", "c2"], "-"),
+          subdept: pickField(r, ["subdept", "sub_dept", "dept", "kat"], "-"),
+          rack: String(pickField(r, ["rack", "rak", "kode_rak", "norak"], "-")),
+          fisik,
+          oh: ohVal,
+          selQty,
+          selRp
+        };
+      });
+
+      soState.meta = {
+        toko: currentUser.nama_toko + " (" + currentUser.kode_toko + ")",
+        tglSo: document.getElementById("mDate1").value,
+        tglCetak: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }),
+        jenisSo: pickField(soRaw, ["jenis_so", "report", "title"], "SO REGULAR TOKO")
+      };
+
+      drawSoView();
+    }
+
+    function setSoSort(mode) { soState.sort = mode; drawSoView(); }
+    function toggleSoRupiah() { soState.onlyRupiah = !soState.onlyRupiah; drawSoView(); }
+    function setSoRack(val) { soState.rack = val; drawSoView(); }
+
+    function drawSoView() {
+      const all = soState.items;
+      const racks = [...new Set(all.map(i => i.rack))].sort();
+      const nonZeroCount = all.filter(i => i.selRp !== 0).length;
+      const zeroCount = all.length - nonZeroCount;
+
+      let list = all.filter(i => {
+        if (soState.onlyRupiah && i.selRp === 0) return false;
+        if (soState.rack !== "ALL" && i.rack !== soState.rack) return false;
+        return true;
+      });
+
+      if (soState.sort === "pda") list.sort((a, b) => a._idx - b._idx);
+      else if (soState.sort === "rack") list.sort((a, b) => a.rack.localeCompare(b.rack));
+      else if (soState.sort === "high") list.sort((a, b) => Math.abs(b.selRp) - Math.abs(a.selRp));
+      else if (soState.sort === "minplus") list.sort((a, b) => a.selRp - b.selRp);
+
+      lastTableRows = list;
+      const totalRp = list.reduce((s, i) => s + i.selRp, 0);
+      const pct = all.length ? ((nonZeroCount / all.length) * 100).toFixed(2) : "0.00";
+
+      document.getElementById("mResultContent").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-size:15px;font-weight:900;">Hasil Laporan SO</div>
+            <div style="font-size:11px;color:var(--primary);font-weight:700;">
+              • Menampilkan ${list.length} item (${soState.onlyRupiah ? zeroCount + ' item bernilai Rp 0 disembunyikan' : 'semua item ditampilkan'})
+            </div>
+          </div>
+          <button type="button" class="btn-mini no-print" onclick="window.print()" style="background:var(--accent-grad);color:#fff;border:none;padding:9px 14px;">
+            <i class="fa-solid fa-print"></i> Print / Simpan PDF
+          </button>
+        </div>
+
+        <div class="so-meta-grid">
+          <div>
+            <div class="so-meta-row"><span>Report</span><strong>${soState.meta.jenisSo}</strong></div>
+            <div class="so-meta-row"><span>Toko</span><strong>${soState.meta.toko}</strong></div>
+          </div>
+          <div>
+            <div class="so-meta-row"><span>Tanggal SO</span><strong>${soState.meta.tglSo}</strong></div>
+            <div class="so-meta-row"><span>Tanggal Cetak</span><strong>${soState.meta.tglCetak}</strong></div>
+          </div>
+        </div>
+
+        <div class="so-controls no-print">
+          <div class="so-sort-group">
+            <span style="font-size:11px;font-weight:800;color:var(--muted);">Urutkan:</span>
+            <button type="button" class="so-pill ${soState.sort === 'pda' ? 'active' : ''}" onclick="setSoSort('pda')">Urutan Server (PDA)</button>
+            <button type="button" class="so-pill ${soState.sort === 'rack' ? 'active' : ''}" onclick="setSoSort('rack')">Rack (A-Z)</button>
+            <button type="button" class="so-pill ${soState.sort === 'high' ? 'active' : ''}" onclick="setSoSort('high')">Selisih (Tertinggi)</button>
+            <button type="button" class="so-pill ${soState.sort === 'minplus' ? 'active' : ''}" onclick="setSoSort('minplus')">Selisih (Minus ke Plus)</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="so-pill ${soState.onlyRupiah ? 'active' : ''}" onclick="toggleSoRupiah()">
+              <i class="fa-solid fa-eye-slash"></i> Hanya Yang Ada Rupiahnya
+            </button>
+            <select class="so-pill" onchange="setSoRack(this.value)">
+              <option value="ALL">Semua Rack</option>
+              ${racks.map(rk => `<option value="${rk}" ${soState.rack === rk ? 'selected' : ''}>Rack ${rk}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="resTable">
+            <thead>
+              <tr>
+                <th>No</th><th>PLU</th><th>Nama Barang</th><th>Conv.1</th><th>Conv.2</th>
+                <th>Subdept</th><th>Rack</th><th>Stock Fisik</th><th>Stock OH Toko</th>
+                <th>Selisih (Qty)</th><th>Selisih Rupiah</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map((it, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td><b>${it.plu}</b></td>
+                  <td>${it.nama}</td>
+                  <td style="color:#10b981;font-weight:700;">${it.conv1}</td>
+                  <td style="color:#10b981;font-weight:700;">${it.conv2}</td>
+                  <td style="color:#10b981;font-weight:700;">${it.subdept}</td>
+                  <td style="color:#10b981;font-weight:700;">${it.rack}</td>
+                  <td><b>${it.fisik}</b></td>
+                  <td><b>${it.oh}</b></td>
+                  <td><span class="so-qty-badge ${it.selQty > 0 ? 'plus' : it.selQty < 0 ? 'minus' : ''}">${it.selQty > 0 ? '+' + it.selQty : it.selQty}</span></td>
+                  <td class="${it.selRp >= 0 ? 'so-rp-plus' : 'so-rp-minus'}">${fmtRp(it.selRp)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="so-summary-box">
+          <div class="so-sum-row">
+            <strong>TOTAL SELISIH RUPIAH</strong>
+            <strong class="${totalRp >= 0 ? 'so-rp-plus' : 'so-rp-minus'}" style="font-size:15px;">${fmtRp(totalRp)}</strong>
+          </div>
+          <div class="so-sum-row"><span>Total Item SO</span><strong>${all.length}</strong></div>
+          <div class="so-sum-row"><span>Total Item Selisih</span><strong>${nonZeroCount}</strong></div>
+          <div class="so-sum-row"><span>Persentase Ketidaksesuaian SO</span><strong style="color:var(--primary);">${pct} %</strong></div>
+        </div>
+      `;
+    }
+
     function filterTableRows() {
       const q = document.getElementById("mTableFilter").value.toLowerCase();
       document.querySelectorAll("#resTable tbody tr").forEach(tr => {
@@ -693,7 +920,7 @@
 
     function exportCsv() {
       if (!lastTableRows.length) return alert("Tidak ada data tabel untuk diexport.");
-      const cols = Object.keys(lastTableRows[0]);
+      const cols = Object.keys(lastTableRows[0]).filter(c => c !== "_idx");
       const lines = [cols.join(",")].concat(
         lastTableRows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))
       );
