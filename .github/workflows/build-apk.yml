@@ -17,19 +17,42 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Siapkan Project Android & Izin GPS
+      - name: Siapkan Android, Izin GPS & Ikon logo.png
         run: |
+          yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
           npm install
           npx cap add android
           npx cap sync android
-          sed -i '/<uses-permission android:name="android.permission.INTERNET" \/>/a \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/>' android/app/src/main/AndroidManifest.xml
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let s = fs.readFileSync(p, "utf8");
+            if (!s.includes("ACCESS_FINE_LOCATION")) {
+              s = s.replace("</manifest>", "    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n    <uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n</manifest>");
+              fs.writeFileSync(p, s);
+            }
+          '
+          if [ -f "www/logo.png" ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            convert www/logo.png -resize 48x48! android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+            convert www/logo.png -resize 48x48! android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+            convert www/logo.png -resize 72x72! android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+            convert www/logo.png -resize 72x72! android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+            convert www/logo.png -resize 96x96! android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+            convert www/logo.png -resize 96x96! android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+            convert www/logo.png -resize 144x144! android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+            convert www/logo.png -resize 144x144! android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+            convert www/logo.png -resize 192x192! android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            convert www/logo.png -resize 192x192! android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+          fi
       - name: Rakit APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BRC-TECH-APK
+          name: BRC-TECH-V1-PRO-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
