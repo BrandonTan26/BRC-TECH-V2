@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>BRC TECH - Enterprise Retail</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* LIGHT MODE: PUTIH GRADASI VIOLET - UNGU - PINK */
+    :root, [data-theme="light"] {
+      --bg-grad: linear-gradient(135deg, #ffffff 0%, #f5f3ff 35%, #ede9fe 70%, #fce7f3 100%);
+      --card: rgba(255, 255, 255, 0.86);
+      --card-solid: #ffffff;
+      --border: rgba(139, 92, 246, 0.22);
+      --text: #1e1b4b;
+      --muted: #64748b;
+      --primary: #8b5cf6;
+      --accent-grad: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #ec4899 100%);
+      --input-bg: rgba(255, 255, 255, 0.95);
+      --shadow: 0 12px 32px rgba(139, 92, 246, 0.12);
+      --table-head: rgba(139, 92, 246, 0.1);
+    }
+
+    /* DARK MODE: GRADASI HITAM - BIRU TUA */
+    [data-theme="dark"] {
+      --bg-grad: linear-gradient(135deg, #020617 0%, #090f24 45%, #0f172a 75%, #172554 100%);
+      --card: rgba(15, 23, 42, 0.78);
+      --card-solid: #0f172a;
+      --border: rgba(56, 189, 248, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent-grad: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #38bdf8 100%);
+      --input-bg: rgba(2, 6, 23, 0.85);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      --table-head: rgba(56, 189, 248, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      transition: background 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; background: var(--card);
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1.5px solid var(--primary); }
+    .brand-txt { font-weight: 900; font-size: 15px; letter-spacing: 0.5px; }
+    .brand-sub { font-size: 10px; font-weight: 700; color: var(--primary); display: block; }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-switch {
+      display: flex; background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 3px; gap: 2px;
+    }
+    .pill-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 10px; border-radius: 16px; cursor: pointer;
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 5px; transition: 0.25s;
+    }
+    .pill-btn.active { background: var(--accent-grad); color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+
+    .btn-logout {
+      border: 1px solid rgba(239,68,68,0.3); background: rgba(239,68,68,0.12);
+      color: #ef4444; padding: 8px 11px; border-radius: 12px; cursor: pointer; font-weight: 800;
+    }
+
+    .app-shell { width: 100%; margin: 0 auto; padding: 18px 14px 40px; transition: max-width 0.3s ease; }
+    body[data-view="mobile"] .app-shell { max-width: 480px; }
+    body[data-view="desktop"] .app-shell { max-width: 1360px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 22px; backdrop-filter: blur(14px); box-shadow: var(--shadow);
+    }
+    .auth-box { max-width: 440px; margin: 18px auto; }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--input-bg); padding: 5px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: none; padding: 11px; border-radius: 10px; font-weight: 800;
+      font-size: 12px; cursor: pointer; background: transparent; color: var(--muted); transition: 0.25s;
+    }
+    .tab-btn.active { background: var(--accent-grad); color: #fff; }
+
+    .label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .input {
+      width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); font-size: 14px; font-weight: 600;
+      margin-bottom: 14px; outline: none; transition: 0.2s;
+    }
+    .input:focus { border-color: var(--primary); }
+    .input[readonly] { opacity: 0.8; cursor: not-allowed; border-style: dashed; }
+
+    .btn-primary {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: var(--accent-grad); color: #fff; font-weight: 800; font-size: 13px;
+      letter-spacing: 0.5px; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-gps {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1.5px dashed var(--primary);
+      background: transparent; color: var(--primary); font-weight: 800; font-size: 12px;
+      cursor: pointer; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-gps.ok { border-style: solid; border-color: #10b981; color: #10b981; background: rgba(16,185,129,0.12); }
+
+    .alert { padding: 12px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-bottom: 14px; display: none; }
+    .alert.err { display: block; background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .alert.ok  { display: block; background: rgba(16,185,129,0.12); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+
+    .store-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      margin-bottom: 18px;
+    }
+    .lock-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 10px;
+      font-size: 11px; font-weight: 800; background: rgba(16,185,129,0.14); color: #10b981;
+      border: 1px solid rgba(16,185,129,0.3);
+    }
+
+    .filter-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .search-input { flex: 1; min-width: 200px; margin-bottom: 0; }
+    .cat-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .cat-pills::-webkit-scrollbar { height: 4px; }
+    .cat-btn {
+      white-space: nowrap; border: 1px solid var(--border); background: var(--card);
+      color: var(--muted); padding: 8px 14px; border-radius: 14px; font-size: 11px;
+      font-weight: 800; cursor: pointer; transition: 0.2s;
+    }
+    .cat-btn.active { background: var(--accent-grad); color: #fff; border-color: transparent; }
+
+    .mod-grid { display: grid; gap: 14px; }
+    body[data-view="mobile"] .mod-grid { grid-template-columns: repeat(2, 1fr); }
+    body[data-view="desktop"] .mod-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+    .mod-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 18px 14px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      backdrop-filter: blur(12px);
+    }
+    .mod-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: var(--shadow); }
+    .mod-icon-wrap {
+      width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+      background: var(--input-bg); border: 1px solid var(--border); position: relative;
+    }
+    .mod-icon { width: 44px; height: 44px; object-fit: contain; animation: floatIcon 3.8s ease-in-out infinite; }
+    @keyframes floatIcon { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .mod-name { font-size: 12px; font-weight: 800; line-height: 1.35; text-transform: uppercase; }
+    .mod-cat { font-size: 10px; font-weight: 700; color: var(--primary); opacity: 0.85; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 999; background: var(--bg-grad);
+      display: none; flex-direction: column; overflow-y: auto;
+    }
+    .modal-head {
+      position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--border); backdrop-filter: blur(16px);
+    }
+    .btn-back {
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+      padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .modal-body { width: 100%; margin: 0 auto; padding: 18px 14px 50px; }
+    body[data-view="mobile"] .modal-body { max-width: 480px; }
+    body[data-view="desktop"] .modal-body { max-width: 1360px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
+    .result-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+    .btn-mini {
+      border: 1px solid var(--primary); background: transparent; color: var(--primary);
+      padding: 7px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); background: var(--card-solid); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--table-head); color: var(--primary); font-size: 11px; text-transform: uppercase; font-weight: 800; }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .kv-box { background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .kv-k { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .kv-v { font-size: 14px; font-weight: 800; word-break: break-word; }
+
+    #splash {
+      position: fixed; inset: 0; z-index: 9999; background: var(--bg-grad);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    }
+  </style>
+</head>
+<body data-theme="light" data-view="mobile">
+
+  <div id="splash">
+    <img src="logo.png" alt="Logo" onerror="this.style.display='none'" style="width:74px;height:74px;border-radius:18px;border:2px solid var(--primary);">
+    <div style="font-weight:900;font-size:13px;letter-spacing:2px;color:var(--primary);">MEMUAT BRC TECH...</div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="BRC" onerror="this.style.display='none'">
+      <div>
+        <span class="brand-txt">BRC TECH</span>
+        <span class="brand-sub">SECURE NODE v2</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="pill-switch" title="Mode Tampilan">
+        <button class="pill-btn active" id="btnViewMobile" onclick="setView('mobile')"><i class="fa-solid fa-mobile-screen"></i> Mobile</button>
+        <button class="pill-btn" id="btnViewDesktop" onclick="setView('desktop')"><i class="fa-solid fa-desktop"></i> Desktop</button>
+      </div>
+
+      <div class="pill-switch" title="Tema Warna">
+        <button class="pill-btn active" id="btnThemeLight" onclick="setTheme('light')"><i class="fa-solid fa-sun"></i></button>
+        <button class="pill-btn" id="btnThemeDark" onclick="setTheme('dark')"><i class="fa-solid fa-moon"></i></button>
+      </div>
+
+      <button id="btnLogout" class="btn-logout" style="display:none;" onclick="doLogout()" title="Keluar">
+        <i class="fa-solid fa-power-off"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- AUTH SECTION -->
+    <section id="authSection" class="auth-box" style="display:none;">
+      <div style="text-align:center;margin-bottom:18px;">
+        <img src="https://img.icons8.com/fluency/96/fingerprint.png" style="width:68px;height:68px;">
+        <h1 style="font-size:24px;font-weight:900;margin-top:6px;">PROJEK <span style="color:var(--primary);">BRC TECH</span></h1>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;">1 Akun = 1 Kode Toko Terkunci</p>
+      </div>
+
+      <div class="card">
+        <div class="auth-tabs">
+          <button class="tab-btn active" id="tabLogin" onclick="switchAuth('login')">MASUK</button>
+          <button class="tab-btn" id="tabReg" onclick="switchAuth('register')">DAFTAR BARU</button>
+        </div>
+
+        <div id="authAlert" class="alert"></div>
+
+        <form id="formLogin" onsubmit="handleLogin(event)">
+          <label class="label">Kode Toko</label>
+          <input id="lKode" class="input" placeholder="Contoh: M604" required>
+          <label class="label">PIN Keamanan</label>
+          <input id="lPin" class="input" type="password" placeholder="••••••" required>
+          <button id="btnLoginSubmit" class="btn-primary" type="submit">MASUK PORTAL</button>
+        </form>
+
+        <form id="formReg" style="display:none;" onsubmit="handleRegister(event)">
+          <label class="label">Nama Lengkap</label>
+          <input id="rNama" class="input" placeholder="Nama penanggung jawab" required>
+          <label class="label">Kode Toko (Otomatis Terkunci)</label>
+          <input id="rKode" class="input" placeholder="Contoh: M604" required>
+          <label class="label">Nama Toko</label>
+          <input id="rNamaToko" class="input" placeholder="Nama toko" required>
+          <label class="label">No. HP / WhatsApp</label>
+          <input id="rHp" class="input" type="tel" placeholder="08xxxxxxxxxx" required>
+          <label class="label">Buat PIN Baru</label>
+          <input id="rPin" class="input" type="password" placeholder="4 - 6 digit" required>
+
+          <button type="button" id="btnGps" class="btn-gps" onclick="getGpsLocation()">
+            <i class="fa-solid fa-location-crosshairs"></i>
+            <span id="gpsText">KONFIRMASI LOKASI GPS</span>
+          </button>
+
+          <button id="btnRegSubmit" class="btn-primary" type="submit">DAFTAR SEKARANG</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DASHBOARD SECTION -->
+    <section id="dashSection" style="display:none;">
+      <div class="card store-banner">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <img src="https://img.icons8.com/fluency/96/shop.png" style="width:54px;height:54px;">
+          <div>
+            <div style="font-size:18px;font-weight:900;" id="uNamaToko">TOKO</div>
+            <div style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="lock-badge"><i class="fa-solid fa-lock"></i> KODE TERKUNCI: <span id="uKode">-</span></span>
+              <span style="font-size:11px;font-weight:700;color:var(--muted);" id="uPaket">-</span>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);">
+          Berakhir: <strong style="color:var(--text);" id="uExp">-</strong>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <input id="searchMod" class="input search-input" placeholder="Cari dari 46 modul laporan..." oninput="renderModules()">
+      </div>
+
+      <div class="cat-pills" id="catPills"></div>
+      <div class="mod-grid" id="modGrid"></div>
+    </section>
+  </main>
+
+  <!-- MODAL VIEWER MODUL -->
+  <div id="reportModal" class="modal-overlay">
+    <div class="modal-head">
+      <button class="btn-back" onclick="closeModal()"><i class="fa-solid fa-arrow-left"></i> KEMBALI</button>
+      <div style="font-weight:900;font-size:13px;color:var(--primary);text-align:center;" id="mTitle">LAPORAN</div>
+      <span class="lock-badge"><i class="fa-solid fa-shield-halved"></i> LOCKED</span>
+    </div>
+
+    <div class="modal-body">
+      <div class="card">
+        <form onsubmit="runReport(event)">
+          <div class="form-grid">
+            <div>
+              <label class="label">Kode Toko (Terkunci Server)</label>
+              <input id="mStoreLocked" class="input" readonly>
+            </div>
+            <div id="wrapDate1">
+              <label class="label" id="lblDate1">Tanggal / Periode 1</label>
+              <input id="mDate1" class="input" type="date" required>
+            </div>
+            <div id="wrapDate2">
+              <label class="label">Periode 2 (Sampai)</label>
+              <input id="mDate2" class="input" type="date">
+            </div>
+          </div>
+          <button id="btnRunReport" class="btn-primary" type="submit">TAMPILKAN LAPORAN</button>
+        </form>
+
+        <div id="mAlert" class="alert" style="margin-top:14px;"></div>
+
+        <div id="mResultArea" style="display:none;">
+          <div class="result-toolbar">
+            <div style="font-size:12px;font-weight:800;color:var(--primary);" id="mResultMeta">HASIL DATA</div>
+            <div style="display:flex;gap:8px;">
+              <input id="mTableFilter" class="input" style="margin:0;padding:6px 10px;font-size:12px;width:160px;" placeholder="Filter hasil..." oninput="filterTableRows()">
+              <button type="button" class="btn-mini" onclick="exportCsv()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+            </div>
+          </div>
+          <div id="mResultContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxcRPB-4h3ptAYHUD0b_dADNIhdmUx8xe-7rN6kHGg4ENAzAAIjlLD3Lm9O0YYVNFMgjg/exec";
+
+    const MODULES = [
+      // UTAMA
+      { id: "rep_gabungan_23_24", name: "Report Gabungan 23/24", cat: "Utama", mode: "single", icon: "https://img.icons8.com/fluency/96/combo-chart.png" },
+      { id: "daily_performance", name: "Daily Performance", cat: "Utama", mode: "single", icon: "https://img.icons8.com/fluency/96/speed.png" },
+      { id: "penjualan_no_bon", name: "Penjualan No Bon", cat: "Utama", mode: "single", icon: "https://img.icons8.com/fluency/96/receipt.png" },
+      { id: "report_pps", name: "Laporan Penjualan PPS", cat: "Utama", mode: "range", icon: "https://img.icons8.com/fluency/96/analytics.png" },
+      { id: "planogram", name: "Planogram", cat: "Utama", mode: "none", icon: "https://img.icons8.com/fluency/96/shelves.png" },
+      { id: "planogram_get_rak", name: "Planogram Get Rak", cat: "Utama", mode: "none", icon: "https://img.icons8.com/fluency/96/grid.png" },
+      { id: "lpb_reguler_besar", name: "LPB Reguler Kertas Besar", cat: "Utama", mode: "range", icon: "https://img.icons8.com/fluency/96/print.png" },
+      { id: "reg_dok_lpb", name: "Register Dok Toko LPB", cat: "Utama", mode: "range", icon: "https://img.icons8.com/fluency/96/delivery.png" },
+      { id: "detail_dok_lpb", name: "Detail Dok Toko LPB", cat: "Utama", mode: "range", icon: "https://img.icons8.com/fluency/96/purchase-order.png" },
+
+      // PENJUALAN & KASIR
+      { id: "daily_report_online", name: "Daily Report Online", cat: "Penjualan", mode: "single", icon: "https://img.icons8.com/fluency/96/globe.png" },
+      { id: "harian_penjualan", name: "Harian Penjualan Toko", cat: "Penjualan", mode: "single", icon: "https://img.icons8.com/fluency/96/cash-register.png" },
+      { id: "penjualan_kasir", name: "Penjualan Per Kasir", cat: "Penjualan", mode: "single", icon: "https://img.icons8.com/fluency/96/cashier.png" },
+      { id: "perkembangan_jual", name: "Perkembangan Jual Harian", cat: "Penjualan", mode: "range", icon: "https://img.icons8.com/fluency/96/bullish.png" },
+      { id: "sales_member", name: "Sales Member", cat: "Penjualan", mode: "range", icon: "https://img.icons8.com/fluency/96/user-group-man-man.png" },
+      { id: "penjualan_evoucher", name: "Penjualan E-Voucher", cat: "Penjualan", mode: "range", icon: "https://img.icons8.com/fluency/96/ticket.png" },
+      { id: "penjualan_beanspot", name: "Penjualan Item Beanspot", cat: "Penjualan", mode: "range", icon: "https://img.icons8.com/fluency/96/coffee-to-go.png" },
+      { id: "transfer_cash", name: "Transfer Cash", cat: "Penjualan", mode: "single", icon: "https://img.icons8.com/fluency/96/money-transfer.png" },
+      { id: "top_100_item", name: "100 Top Item", cat: "Penjualan", mode: "range", icon: "https://img.icons8.com/fluency/96/trophy.png" },
+      { id: "flop_100_item", name: "100 Flop Item", cat: "Penjualan", mode: "range", icon: "https://img.icons8.com/fluency/96/bearish.png" },
+      { id: "margin_per_plu", name: "Margin Per PLU", cat: "Penjualan", mode: "range", icon: "https://img.icons8.com/fluency/96/percentage.png" },
+      { id: "plu_tidak_terjual", name: "PLU Tidak Terjual", cat: "Penjualan", mode: "range", icon: "https://img.icons8.com/fluency/96/cancel.png" },
+
+      // STOK & GUDANG
+      { id: "plu_tak_main", name: "PLU Tak Main Toko", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/box-important.png" },
+      { id: "plu_discontinue", name: "PLU Discontinue", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/delete-shield.png" },
+      { id: "stock_out_toko", name: "Perkembangan Stock Out", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/out-of-stock.png" },
+      { id: "barang_hilang", name: "Barang Hilang Per Item", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/search-in-list.png" },
+      { id: "kertas_kerja_pkm", name: "Kertas Kerja PKM", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/todo-list.png" },
+      { id: "overstock", name: "Overstock", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/warehouse.png" },
+      { id: "umur_product", name: "Umur Product", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/hourglass.png" },
+      { id: "perkembangan_persediaan", name: "Perkembangan Persediaan", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/open-box.png" },
+      { id: "report_inventory_kv", name: "Report Inventory KV", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/product.png" },
+      { id: "mutasi_all_dept", name: "Posisi Mutasi All Dept", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/data-in-both-directions.png" },
+      { id: "lpmp_rupiah_dept", name: "Posisi LPMP Rupiah Dept", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/money-bag.png" },
+      { id: "mutasi_per_tanggal", name: "Posisi Mutasi Per Tanggal", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/calendar.png" },
+      { id: "mutasi_per_plu", name: "Posisi Mutasi Per PLU", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/barcode.png" },
+      { id: "perubahan_tag_cls", name: "Perubahan Tag Class Prod", cat: "Stok & Gudang", mode: "range", icon: "https://img.icons8.com/fluency/96/price-tag.png" },
+
+      // DOKUMEN & KOREKSI
+      { id: "reg_dok_koreksi", name: "Register Dok Koreksi", cat: "Dokumen", mode: "range", icon: "https://img.icons8.com/fluency/96/edit-property.png" },
+      { id: "reg_koreksi_rtd_rte", name: "Register Koreksi RTD RTE", cat: "Dokumen", mode: "range", icon: "https://img.icons8.com/fluency/96/fast-food.png" },
+      { id: "reg_dok_nr", name: "Register Dok Toko NR", cat: "Dokumen", mode: "range", icon: "https://img.icons8.com/fluency/96/return-purchase.png" },
+
+      // RAK, HARGA & FILTER
+      { id: "perform_rak_detail", name: "Perform Per Rak Detail", cat: "Rak & Harga", mode: "range", icon: "https://img.icons8.com/fluency/96/bar-chart.png" },
+      { id: "perform_rak_total", name: "Perform Per Rak Total", cat: "Rak & Harga", mode: "range", icon: "https://img.icons8.com/fluency/96/pie-chart.png" },
+      { id: "list_harga_jual", name: "List Harga Jual", cat: "Rak & Harga", mode: "range", icon: "https://img.icons8.com/fluency/96/tags.png" },
+      { id: "default_report", name: "Default Report", cat: "Rak & Harga", mode: "range", icon: "https://img.icons8.com/fluency/96/dashboard-layout.png" },
+      { id: "penggunaan_report", name: "Penggunaan Report Toko", cat: "Rak & Harga", mode: "range", icon: "https://img.icons8.com/fluency/96/activity-history.png" },
+      { id: "filter_cls_prod", name: "Filter Class Product", cat: "Filter", mode: "none", icon: "https://img.icons8.com/fluency/96/filter.png" },
+      { id: "rack_list_harga", name: "Rack List Harga Jual", cat: "Filter", mode: "none", icon: "https://img.icons8.com/fluency/96/sorting-options.png" },
+      { id: "filter_tag", name: "Filter Tag", cat: "Filter", mode: "none", icon: "https://img.icons8.com/fluency/96/bookmark-ribbon.png" }
+    ];
+
+    let currentUser = null;
+    let activeCat = "Semua";
+    let activeMod = null;
+    let gpsCoords = "";
+    let lastTableRows = [];
+
+    function getDeviceId() {
+      let id = localStorage.getItem("_brc_dev");
+      if (!id) {
+        id = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase() + "-" + Date.now();
+        localStorage.setItem("_brc_dev", id);
+      }
+      return id;
+    }
+
+    function setTheme(t) {
+      document.body.setAttribute("data-theme", t);
+      localStorage.setItem("_brc_theme", t);
+      document.getElementById("btnThemeLight").classList.toggle("active", t === "light");
+      document.getElementById("btnThemeDark").classList.toggle("active", t === "dark");
+    }
+
+    function setView(v) {
+      document.body.setAttribute("data-view", v);
+      localStorage.setItem("_brc_view", v);
+      document.getElementById("btnViewMobile").classList.toggle("active", v === "mobile");
+      document.getElementById("btnViewDesktop").classList.toggle("active", v === "desktop");
+    }
+
+    function showAlert(elId, type, text) {
+      const el = document.getElementById(elId);
+      el.className = "alert " + (type === "ok" ? "ok" : "err");
+      el.innerText = text;
+    }
+
+    function switchAuth(tab) {
+      document.getElementById("authAlert").className = "alert";
+      document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+      document.getElementById("tabReg").classList.toggle("active", tab === "register");
+      document.getElementById("formLogin").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("formReg").style.display = tab === "register" ? "block" : "none";
+    }
+
+    async function callServer(payload) {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function getGpsLocation() {
+      const btn = document.getElementById("btnGps");
+      const txt = document.getElementById("gpsText");
+      if (!navigator.geolocation) {
+        txt.innerText = "Perangkat tidak mendukung GPS";
+        return;
+      }
+      txt.innerText = "Mengambil koordinat GPS...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          gpsCoords = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+          btn.classList.add("ok");
+          txt.innerText = `GPS TERKONFIRMASI (${gpsCoords})`;
+        },
+        () => {
+          txt.innerText = "Izin GPS ditolak. Aktifkan lokasi & coba lagi.";
+        },
+        { enableHighAccuracy: true, timeout: 15000 }
+      );
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      if (!gpsCoords) {
+        showAlert("authAlert", "err", "Wajib konfirmasi lokasi GPS sebelum mendaftar.");
+        return;
+      }
+      const btn = document.getElementById("btnRegSubmit");
+      btn.disabled = true; btn.innerText = "MENDAFTARKAN...";
+      try {
+        const res = await callServer({
+          action: "register",
+          nama: document.getElementById("rNama").value,
+          kode_toko: document.getElementById("rKode").value,
+          nama_toko: document.getElementById("rNamaToko").value,
+          no_hp: document.getElementById("rHp").value,
+          pin: document.getElementById("rPin").value,
+          lokasi_gps: gpsCoords,
+          device_id: getDeviceId(),
+          device_info: navigator.userAgent
+        });
+        if (res.success) {
+          showAlert("authAlert", "ok", res.message);
+          document.getElementById("lKode").value = document.getElementById("rKode").value.toUpperCase();
+          switchAuth("login");
+        } else {
+          showAlert("authAlert", "err", res.message);
+        }
+      } catch {
+        showAlert("authAlert", "err", "Gagal terhubung ke server.");
+      }
+      btn.disabled = false; btn.innerText = "DAFTAR SEKARANG";
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnLoginSubmit");
+      btn.disabled = true; btn.innerText = "MEMVERIFIKASI...";
+      try {
+        const res = await callServer({
+          action: "login",
+          kode_toko: document.getElementById("lKode").value,
+          pin: document.getElementById("lPin").value,
+          device_id: getDeviceId(),
+          device_info: navigator.userAgent
+        });
+        if (res.success) {
+          localStorage.setItem("_brc_token", res.token);
+          openDashboard(res.user);
+        } else {
+          showAlert("authAlert", "err", res.message);
+        }
+      } catch {
+        showAlert("authAlert", "err", "Gagal terhubung ke server.");
+      }
+      btn.disabled = false; btn.innerText = "MASUK PORTAL";
+    }
+
+    function openDashboard(user) {
+      currentUser = user;
+      document.getElementById("authSection").style.display = "none";
+      document.getElementById("dashSection").style.display = "block";
+      document.getElementById("btnLogout").style.display = "block";
+      document.getElementById("uNamaToko").innerText = user.nama_toko;
+      document.getElementById("uKode").innerText = user.kode_toko;
+      document.getElementById("uPaket").innerText = user.durasi || "ACTIVE";
+      document.getElementById("uExp").innerText = user.durasi === "PERMANENT"
+        ? "Permanen"
+        : (user.expired_at ? new Date(user.expired_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-");
+      renderCategories();
+      renderModules();
+    }
+
+    function renderCategories() {
+      const cats = ["Semua", "Utama", "Penjualan", "Stok & Gudang", "Dokumen", "Rak & Harga", "Filter"];
+      document.getElementById("catPills").innerHTML = cats.map(c => `
+        <button class="cat-btn ${activeCat === c ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>
+      `).join("");
+    }
+
+    function selectCat(c) {
+      activeCat = c;
+      renderCategories();
+      renderModules();
+    }
+
+    function renderModules() {
+      const q = document.getElementById("searchMod").value.toLowerCase();
+      const filtered = MODULES.filter(m =>
+        (activeCat === "Semua" || m.cat === activeCat) &&
+        m.name.toLowerCase().includes(q)
+      );
+      document.getElementById("modGrid").innerHTML = filtered.map(m => `
+        <div class="mod-card" onclick="openModule('${m.id}')">
+          <div class="mod-icon-wrap">
+            <img src="${m.icon}" class="mod-icon" alt="${m.name}">
+          </div>
+          <div class="mod-name">${m.name}</div>
+          <div class="mod-cat">${m.cat}</div>
+        </div>
+      `).join("");
+    }
+
+    function openModule(id) {
+      activeMod = MODULES.find(m => m.id === id);
+      if (!activeMod) return;
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("mTitle").innerText = activeMod.name.toUpperCase();
+      document.getElementById("mStoreLocked").value = currentUser.kode_toko + " (TERKUNCI)";
+      document.getElementById("mDate1").value = today;
+      document.getElementById("mDate2").value = today;
+      document.getElementById("wrapDate1").style.display = activeMod.mode === "none" ? "none" : "block";
+      document.getElementById("wrapDate2").style.display = activeMod.mode === "range" ? "block" : "none";
+      document.getElementById("lblDate1").innerText = activeMod.mode === "range" ? "Periode 1 (Mulai)" : "Tanggal Laporan";
+      document.getElementById("mAlert").className = "alert";
+      document.getElementById("mResultArea").style.display = "none";
+      document.getElementById("reportModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("reportModal").style.display = "none";
+    }
+
+    async function runReport(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnRunReport");
+      btn.disabled = true; btn.innerText = "MENARIK DATA SERVER...";
+      document.getElementById("mAlert").className = "alert";
+      document.getElementById("mResultArea").style.display = "none";
+      lastTableRows = [];
+
+      try {
+        const res = await callServer({
+          action: "fetch_report",
+          token: localStorage.getItem("_brc_token"),
+          device_id: getDeviceId(),
+          module_id: activeMod.id,
+          date1: document.getElementById("mDate1").value,
+          date2: document.getElementById("mDate2").value
+        });
+
+        if (res.auth_error) {
+          alert(res.message);
+          doLogout();
+          return;
+        }
+
+        if (!res.success) {
+          showAlert("mAlert", "err", res.message || "Gagal memuat laporan.");
+        } else {
+          document.getElementById("mResultMeta").innerText = `TOKO ${res.locked_store} • ${activeMod.name.toUpperCase()}`;
+          renderResultData(res.data);
+          document.getElementById("mResultArea").style.display = "block";
+        }
+      } catch {
+        showAlert("mAlert", "err", "Koneksi ke server gagal.");
+      }
+      btn.disabled = false; btn.innerText = "TAMPILKAN LAPORAN";
+    }
+
+    function renderResultData(payload) {
+      const box = document.getElementById("mResultContent");
+      const rows = Array.isArray(payload) ? payload
+        : Array.isArray(payload?.data) ? payload.data
+        : Array.isArray(payload?.result) ? payload.result
+        : null;
+
+      if (rows && rows.length > 0 && typeof rows[0] === "object") {
+        lastTableRows = rows;
+        const cols = Object.keys(rows[0]);
+        box.innerHTML = `
+          <div class="table-wrap">
+            <table id="resTable">
+              <thead><tr>${cols.map(c => `<th>${c.replace(/_/g, " ")}</th>`).join("")}</tr></thead>
+              <tbody>
+                ${rows.map(r => `<tr>${cols.map(c => `<td>${typeof r[c] === "object" && r[c] !== null ? JSON.stringify(r[c]) : (r[c] ?? "-")}</td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (payload && typeof payload === "object") {
+        box.innerHTML = `
+          <div class="kv-grid">
+            ${Object.entries(payload).map(([k, v]) => `
+              <div class="kv-box">
+                <div class="kv-k">${k.replace(/_/g, " ")}</div>
+                <div class="kv-v">${typeof v === "object" && v !== null ? JSON.stringify(v) : (v ?? "-")}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        box.innerHTML = `<pre style="font-size:12px;overflow:auto;">${JSON.stringify(payload, null, 2)}</pre>`;
+      }
+    }
+
+    function filterTableRows() {
+      const q = document.getElementById("mTableFilter").value.toLowerCase();
+      document.querySelectorAll("#resTable tbody tr").forEach(tr => {
+        tr.style.display = tr.innerText.toLowerCase().includes(q) ? "" : "none";
+      });
+    }
+
+    function exportCsv() {
+      if (!lastTableRows.length) return alert("Tidak ada data tabel untuk diexport.");
+      const cols = Object.keys(lastTableRows[0]);
+      const lines = [cols.join(",")].concat(
+        lastTableRows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))
+      );
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentUser.kode_toko}_${activeMod.id}.csv`;
+      a.click();
+    }
+
+    function doLogout() {
+      localStorage.removeItem("_brc_token");
+      location.reload();
+    }
+
+    window.addEventListener("load", async () => {
+      setTheme(localStorage.getItem("_brc_theme") || "light");
+      setView(localStorage.getItem("_brc_view") || (window.innerWidth > 768 ? "desktop" : "mobile"));
+
+      const token = localStorage.getItem("_brc_token");
+      if (token) {
+        try {
+          const res = await callServer({ action: "verify", token, device_id: getDeviceId() });
+          if (res.success) {
+            openDashboard(res.user);
+            document.getElementById("splash").style.display = "none";
+            return;
+          }
+        } catch {}
+        localStorage.removeItem("_brc_token");
+      }
+      document.getElementById("authSection").style.display = "block";
+      document.getElementById("splash").style.display = "none";
+    });
+  </script>
+</body>
+</html>
