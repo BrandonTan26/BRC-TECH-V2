@@ -1,0 +1,12 @@
+{
+  "appId": "tech.brc.enterprise",
+  "appName": "BRC TECH",
+  "webDir": "www",
+  "android": {
+    "webContentsDebuggingEnabled": false,
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
